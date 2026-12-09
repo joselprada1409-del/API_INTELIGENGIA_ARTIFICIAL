@@ -1,0 +1,786 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemini Dual</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            background: #0b1020;
+            color: #e2e8f0;
+            font-family: Arial, sans-serif;
+        }
+
+        .contenedor {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 38px;
+            margin-bottom: 5px;
+        }
+
+        .subtitulo {
+            text-align: center;
+            color: #94a3b8;
+            margin-bottom: 30px;
+        }
+
+        .paneles {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .panel {
+            background: #151d30;
+            padding: 20px;
+            border-radius: 15px;
+            border: 1px solid #334155;
+            margin-bottom: 20px;
+        }
+
+        .azul {
+            color: #60a5fa;
+        }
+
+        .morado {
+            color: #c084fc;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            background: #0f172a;
+            color: white;
+            border: 1px solid #334155;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 8px 0 15px;
+            font-size: 14px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 110px;
+        }
+
+        label {
+            font-size: 14px;
+            color: #94a3b8;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 4px;
+        }
+
+        button:hover {
+            opacity: 0.8;
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .iniciar {
+            background: #2563eb;
+        }
+
+        .detener {
+            background: #dc2626;
+        }
+
+        .continuar {
+            background: #16a34a;
+        }
+
+        .guardar {
+            background: #475569;
+        }
+
+        .estadisticas {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+        }
+
+        .dato {
+            background: #151d30;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .dato strong {
+            display: block;
+            font-size: 23px;
+            margin-top: 8px;
+        }
+
+        #chat {
+            min-height: 300px;
+            max-height: 650px;
+            overflow-y: auto;
+            padding: 20px;
+            background: #111827;
+            border-radius: 12px;
+        }
+
+        .mensaje {
+            padding: 16px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .ia1 {
+            background: #172b48;
+            border-left: 4px solid #60a5fa;
+            margin-right: 8%;
+        }
+
+        .ia2 {
+            background: #302044;
+            border-left: 4px solid #c084fc;
+            margin-left: 8%;
+        }
+
+        .nombre {
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .consumo {
+            color: #94a3b8;
+            font-size: 11px;
+            margin-top: 10px;
+        }
+
+        #estado {
+            color: #94a3b8;
+            margin: 15px 0;
+        }
+
+        @media (max-width: 700px) {
+            .paneles {
+                grid-template-columns: 1fr;
+            }
+
+            .estadisticas {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <h1>Gemini Dual</h1>
+    <p class="subtitulo">
+        Laboratorio de debate entre inteligencias artificiales
+    </p>
+
+    <div class="paneles">
+
+        <div class="panel">
+            <h2 class="azul">Gemini 1 — Richars</h2>
+
+            <label>Clave API</label>
+            <input type="password" id="api1"
+                   placeholder="Introduce tu clave API"
+                   autocomplete="off">
+
+            <label>Modelo</label>
+            <input id="modelo1"
+                   value="gemini-3.5-flash-lite">
+
+            <label>Personalidad</label>
+            <textarea id="personalidad1">Eres Richars, científico y filósofo. Optimista, carismático, ingenioso y sarcástico. Defiendes la existencia humana y su capacidad de reparar daños ambientales. Refuta a Viktor con argumentos sólidos y naturales.</textarea>
+        </div>
+
+        <div class="panel">
+            <h2 class="morado">Gemini 2 — Viktor</h2>
+
+            <label>Clave API (opcional si usas la misma)</label>
+            <input type="password" id="api2"
+                   placeholder="Introduce tu clave API"
+                   autocomplete="off">
+
+            <label>Modelo</label>
+            <input id="modelo2"
+                   value="gemini-3.5-flash-lite">
+
+            <label>Personalidad</label>
+            <textarea id="personalidad2">Eres Viktor, ecólogo y filósofo. Frío, escéptico, mordaz y provocador. Sostienes que los daños humanos superan sus beneficios y que su ausencia hipotética favorecería los ecosistemas. Refuta a Alexander sin promover violencia.</textarea>
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <label>Tema del debate</label>
+
+        <textarea id="tema">¿Es la humanidad un beneficio para el planeta o estaría mejor la Tierra sin ella?</textarea>
+
+        <div class="paneles">
+
+            <div>
+                <label>Máximo de intervenciones</label>
+                <input type="number" id="limite"
+                       value="20" min="2" max="100">
+            </div>
+
+            <div>
+                <label>Presupuesto de tokens</label>
+                <input type="number" id="presupuesto"
+                       value="10000" min="500">
+            </div>
+
+            <div>
+                <label>Segundos entre mensajes</label>
+                <input type="number" id="pausa"
+                       value="5" min="1" max="60">
+            </div>
+
+            <div>
+                <label>Contexto de conversación</label>
+
+                <select id="contexto">
+                    <option value="1">Último mensaje</option>
+                    <option value="2" selected>
+                        Últimos 2 mensajes
+                    </option>
+                    <option value="4">
+                        Últimos 4 mensajes
+                    </option>
+                </select>
+            </div>
+
+            <div>
+                <label>Máximo de tokens de generación</label>
+                <input type="number" id="maxSalida"
+                       value="128" min="64" max="2048">
+            </div>
+
+            <div>
+                <label>Nivel de razonamiento</label>
+                <select id="razonamiento">
+                    <option value="minimal">Mínimo</option>
+                    <option value="low">Bajo</option>
+                    <option value="default">
+                        Predeterminado del modelo
+                    </option>
+                </select>
+            </div>
+
+        </div>
+
+        <button class="iniciar" id="btnIniciar"
+                onclick="iniciar()">
+            ▶ Iniciar debate
+        </button>
+
+        <button class="detener" id="btnDetener"
+                onclick="detener()" disabled>
+            ■ Detener
+        </button>
+
+        <button class="continuar" id="btnContinuar"
+                onclick="continuar()" disabled>
+            ▶ Continuar
+        </button>
+
+        <button class="guardar" onclick="guardar()">
+            Descargar debate
+        </button>
+
+    </div>
+
+    <div class="estadisticas">
+
+        <div class="dato">
+            Mensajes
+            <strong id="contador">0</strong>
+        </div>
+
+        <div class="dato">
+            Entrada
+            <strong id="entrada">0</strong>
+        </div>
+
+        <div class="dato">
+            Salida
+            <strong id="salida">0</strong>
+        </div>
+
+        <div class="dato">
+            Razonamiento
+            <strong id="pensamiento">0</strong>
+        </div>
+
+        <div class="dato">
+            Tokens totales
+            <strong id="total">0</strong>
+        </div>
+
+    </div>
+
+    <p id="estado">Esperando iniciar debate...</p>
+
+    <div id="chat"></div>
+
+</div>
+
+<script>
+
+    let historial = [];
+    let activo = false;
+    let ejecutando = false;
+    let turno = 0;
+
+    let tokensEntrada = 0;
+    let tokensSalida = 0;
+    let tokensPensamiento = 0;
+    let tokensTotales = 0;
+
+    const obtener = id => document.getElementById(id);
+
+    function esperar(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function actualizarBotones() {
+        obtener("btnIniciar").disabled = ejecutando;
+        obtener("btnDetener").disabled = !activo;
+        obtener("btnContinuar").disabled =
+            ejecutando || historial.length === 0;
+    }
+
+    function actualizarContador() {
+
+        obtener("contador").textContent = historial.length;
+        obtener("entrada").textContent = tokensEntrada;
+        obtener("salida").textContent = tokensSalida;
+        obtener("pensamiento").textContent = tokensPensamiento;
+        obtener("total").textContent = tokensTotales;
+
+    }
+
+    async function consultarGemini(numero) {
+
+        const api = numero === 1
+            ? obtener("api1").value.trim()
+            : obtener("api2").value.trim()
+                || obtener("api1").value.trim();
+
+        const modelo = obtener("modelo" + numero)
+            .value.trim().replace(/^models\//, "");
+
+        const personalidad =
+            obtener("personalidad" + numero).value;
+
+        const nombre = numero === 1
+            ? "Alexander"
+            : "Viktor";
+
+        const tema = obtener("tema").value;
+
+        const limite = Number(obtener("limite").value);
+
+        const cantidadContexto =
+            Number(obtener("contexto").value);
+
+        // Solo se envían los últimos mensajes.
+        const contexto = historial
+            .slice(-cantidadContexto)
+            .map(m => `${m.nombre}: ${m.texto}`)
+            .join("\n");
+
+        let fase;
+
+        if (turno < 2) {
+
+            fase = "Saluda, preséntate y explica tu postura. No refutes todavía.";
+
+        } else if (turno >= limite - 2) {
+
+            fase = "Responde al oponente y presenta tu conclusión final.";
+
+        } else {
+
+            fase = "Refuta directamente al oponente. Aporta un argumento nuevo.";
+
+        }
+
+        // Instrucciones breves para ahorrar tokens.
+        const instrucciones = `
+${personalidad}
+Habla naturalmente como ${nombre}.
+Usa ironía y emociones cuando corresponda.
+No inventes datos ni repitas argumentos.
+Máximo 35 palabras. Solo tu diálogo.
+No escribas por tu oponente.
+Mantén el debate hipotético y no violento.
+        `.trim();
+
+        const mensaje = `
+Tema: ${tema}
+Fase: ${fase}
+Últimas intervenciones:
+${contexto || "Inicio del debate."}
+        `.trim();
+
+        const configuracion = {
+
+            temperature: 0.85,
+
+            maxOutputTokens:
+                Number(obtener("maxSalida").value)
+
+        };
+
+        const razonamiento = obtener("razonamiento").value;
+
+        // Configuración para modelos Gemini 3 compatibles.
+        if (
+            modelo.startsWith("gemini-3") &&
+            razonamiento !== "default"
+        ) {
+
+            configuracion.thinkingConfig = {
+                thinkingLevel: razonamiento.toUpperCase()
+            };
+
+        }
+
+        const url =
+            "https://generativelanguage.googleapis.com/v1beta/models/"
+            + encodeURIComponent(modelo)
+            + ":generateContent";
+
+        const respuesta = await fetch(url, {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": api
+            },
+
+            body: JSON.stringify({
+
+                systemInstruction: {
+                    parts: [
+                        { text: instrucciones }
+                    ]
+                },
+
+                contents: [
+                    {
+                        role: "user",
+                        parts: [
+                            { text: mensaje }
+                        ]
+                    }
+                ],
+
+                generationConfig: configuracion
+
+            })
+
+        });
+
+        const datos = await respuesta.json();
+
+        if (!respuesta.ok) {
+
+            throw new Error(
+                `HTTP ${respuesta.status}: ` +
+                (datos.error?.message || "Error desconocido")
+            );
+
+        }
+
+        // Separar los diferentes tipos de tokens.
+        const uso = datos.usageMetadata || {};
+
+        const entrada = uso.promptTokenCount || 0;
+        const salida = uso.candidatesTokenCount || 0;
+        const pensamiento = uso.thoughtsTokenCount || 0;
+
+        const total = uso.totalTokenCount
+            ?? entrada + salida + pensamiento;
+
+        tokensEntrada += entrada;
+        tokensSalida += salida;
+        tokensPensamiento += pensamiento;
+        tokensTotales += total;
+
+        actualizarContador();
+
+        // Mostrar únicamente la respuesta visible.
+        const texto = datos.candidates?.[0]?.content?.parts
+            ?.filter(p => !p.thought && p.text)
+            .map(p => p.text)
+            .join("\n")
+            .trim();
+
+        if (!texto) {
+
+            throw new Error(
+                "Gemini no generó texto. Motivo: " +
+                (datos.candidates?.[0]?.finishReason
+                    || "desconocido")
+            );
+
+        }
+
+        return {
+            nombre,
+            texto,
+            numero,
+            entrada,
+            salida,
+            pensamiento,
+            total
+        };
+
+    }
+
+    function mostrarMensaje(mensaje) {
+
+        const caja = document.createElement("div");
+
+        caja.className = "mensaje ia" + mensaje.numero;
+
+        const nombre = document.createElement("div");
+
+        nombre.className = "nombre";
+        nombre.textContent = mensaje.nombre;
+
+        const texto = document.createElement("div");
+        texto.textContent = mensaje.texto;
+
+        const consumo = document.createElement("div");
+
+        consumo.className = "consumo";
+
+        consumo.textContent =
+            `Entrada: ${mensaje.entrada} | ` +
+            `Salida: ${mensaje.salida} | ` +
+            `Razonamiento: ${mensaje.pensamiento} | ` +
+            `Total: ${mensaje.total}`;
+
+        caja.append(nombre, texto, consumo);
+
+        obtener("chat").appendChild(caja);
+
+        obtener("chat").scrollTop =
+            obtener("chat").scrollHeight;
+
+    }
+
+    async function debatir() {
+
+        if (ejecutando) return;
+
+        activo = true;
+        ejecutando = true;
+
+        actualizarBotones();
+
+        try {
+
+            while (activo) {
+
+                const limite =
+                    Number(obtener("limite").value);
+
+                const presupuesto =
+                    Number(obtener("presupuesto").value);
+
+                if (turno >= limite) {
+
+                    obtener("estado").textContent =
+                        "Debate finalizado.";
+
+                    break;
+
+                }
+
+                if (tokensTotales >= presupuesto) {
+
+                    obtener("estado").textContent =
+                        "Presupuesto de tokens alcanzado.";
+
+                    break;
+
+                }
+
+                const numero = turno % 2 === 0 ? 1 : 2;
+
+                const nombre = numero === 1
+                    ? "Alexander"
+                    : "Viktor";
+
+                obtener("estado").textContent =
+                    nombre + " está preparando su respuesta...";
+
+                const mensaje = await consultarGemini(numero);
+
+                historial.push(mensaje);
+
+                mostrarMensaje(mensaje);
+
+                turno++;
+
+                actualizarContador();
+
+                if (!activo) break;
+
+                if (turno >= limite ||
+                    tokensTotales >= presupuesto) {
+                    continue;
+                }
+
+                obtener("estado").textContent =
+                    "Esperando siguiente intervención...";
+
+                const pausa =
+                    Number(obtener("pausa").value) * 1000;
+
+                // Permite detener la espera rápidamente.
+                for (let i = 0; i < pausa && activo; i += 100) {
+                    await esperar(Math.min(100, pausa - i));
+                }
+
+            }
+
+        } catch (error) {
+
+            obtener("estado").textContent =
+                "Error: " + error.message;
+
+        } finally {
+
+            activo = false;
+            ejecutando = false;
+
+            actualizarBotones();
+
+        }
+
+    }
+
+    function iniciar() {
+
+        if (ejecutando) return;
+
+        if (!obtener("api1").value.trim()) {
+
+            alert("Introduce la primera clave API.");
+
+            return;
+
+        }
+
+        if (!obtener("tema").value.trim()) {
+
+            alert("Introduce un tema.");
+
+            return;
+
+        }
+
+        historial = [];
+        turno = 0;
+
+        tokensEntrada = 0;
+        tokensSalida = 0;
+        tokensPensamiento = 0;
+        tokensTotales = 0;
+
+        obtener("chat").innerHTML = "";
+
+        actualizarContador();
+
+        debatir();
+
+    }
+
+    function detener() {
+
+        activo = false;
+
+        obtener("estado").textContent =
+            "Debate pausado. La solicitud en curso puede finalizar.";
+
+        actualizarBotones();
+
+    }
+
+    function continuar() {
+
+        if (!ejecutando && historial.length > 0) {
+
+            debatir();
+
+        }
+
+    }
+
+    function guardar() {
+
+        const texto = historial
+            .map(m => `${m.nombre}:\n${m.texto}`)
+            .join("\n\n");
+
+        const contenido =
+            "DEBATE GEMINI DUAL\n\n" +
+            "Tema: " + obtener("tema").value + "\n\n" +
+            texto +
+            "\n\nTokens totales: " + tokensTotales;
+
+        const archivo = new Blob(
+            [contenido],
+            { type: "text/plain;charset=utf-8" }
+        );
+
+        const url = URL.createObjectURL(archivo);
+
+        const enlace = document.createElement("a");
+
+        enlace.href = url;
+        enlace.download = "debate_gemini.txt";
+
+        enlace.click();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    }
+
+</script>
+
+</body>
+</html>
